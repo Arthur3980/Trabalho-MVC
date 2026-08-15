@@ -12,10 +12,16 @@ class UsuarioRepository():
             return Usuario.query.filter_by(setor=setor).order_by(Usuario.nome).all()
         elif chamados:
             return Usuario.query.filter_by(chamados=chamados).order_by(Usuario.nome).all()
+        else:
+            return Usuario.query.order_by(Usuario.nome).all()
         
     @staticmethod
     def consulta_um(usuario_id):
         return Usuario.query.filter_by(id=usuario_id).first()
+    
+    @staticmethod
+    def consulta_chamados(usuario_id):
+        return Usuario.query.filter_by(id=usuario_id)['chamados']
     
     @staticmethod
     def cadastrar_usuario(dados):
@@ -23,7 +29,7 @@ class UsuarioRepository():
             nome = dados['nome'], 
             email = dados['email'],
             setor = dados['setor'],
-            usuario = dados['usuario']
+
         )
         db.session.add(usuario)
         db.session.commit()
@@ -35,12 +41,8 @@ class UsuarioRepository():
         if not usuario:
             return None
         usuario.nome = dados['nome']
-        usuario.descricao = dados['descricao']
-        usuario.prioridade = dados['prioridade']
-        usuario.status = dados['status']
-        usuario.tecnico = dados['tecnico']
-        usuario.data_abertura = dados['data_abertura']
-        usuario.usuario_id = dados['usuario_id']
+        usuario.email = dados['email']
+        usuario.setor = dados['setor']
 
         db.session.commit()
         return usuario

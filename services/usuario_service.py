@@ -2,8 +2,8 @@ from repositories.usuario_repository import UsuarioRepository
 
 class UsuarioServices():
     @staticmethod
-    def consulta_usuarios(nome = None, email = None, setor = None, usuarios = None):
-        usuarios = UsuarioRepository.consulta_todos(nome = nome, email = email, setor = setor, usuarios = usuarios)
+    def consulta_usuarios(nome = None, email = None, setor = None, chamados = None):
+        usuarios = UsuarioRepository.consulta_todos(nome = nome, email = email, setor = setor, chamados=chamados)
 
         resultado = []
 
@@ -13,7 +13,25 @@ class UsuarioServices():
                 "nome" : usuario.nome,
                 "email" : usuario.email,
                 "setor" : usuario.setor,
-                "usuarios" : usuario.usuarios    
+                # "chamados" : usuario.chamados    
+            })
+
+        return resultado
+    
+    @staticmethod
+    def consulta_chamados(usuario_id = None):
+        usuario = UsuarioRepository.consulta_um(usuario_id=usuario_id)
+
+        resultado = []
+
+        for chamado in usuario.chamados:
+            resultado.append({
+                "titulo" : chamado.titulo,
+                "descricao" : chamado.descricao,
+                "prioridade" : chamado.prioridade,
+                "tecnico" : chamado.tecnico,  
+                "status" : chamado.status,
+                "data_abertura": chamado.data_abertura
             })
 
         return resultado

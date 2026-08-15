@@ -46,16 +46,49 @@ class ChamadoServices():
         chamado = ChamadoRepository.desativar_chamado(id)
         return chamado
 
-    # @staticmethod
-    # def gera_estatisticas():
-    #     total = ChamadoRepository.conta_total_chamados()
-    #     ativos = ChamadoRepository.conta_chamados_ativos()
-    #     inativos = total - ativos
-    #     cursos = ChamadoRepository.conta_cursos()
-    #     estatisticas = {
-    #         "total_chamados": total,
-    #         "ativos": ativos,
-    #         "inativos": inativos,
-    #         "cursos": cursos
-    #     }
-    #     return estatisticas
+    @staticmethod
+    def gera_estatisticas():
+        abertos = len(ChamadoServices.consulta_status_chamados("Aberto"))
+        em_atendimento = len(ChamadoServices.consulta_status_chamados("Em atendimento"))
+        encerrados = len(ChamadoServices.consulta_status_chamados("Encerrado"))
+        estatisticas = {
+            "chamados" : abertos + em_atendimento + encerrados,
+            "abertos" : abertos,
+            "em_atendimento": em_atendimento,
+            "encerrados" : encerrados
+
+        }
+        return estatisticas
+
+    @staticmethod
+    def consulta_status_chamados(status):
+        resultado = []
+        chamados = ChamadoRepository.consulta_chamados_abertos(status)
+        for chamado in chamados:
+            resultado.append({
+                "titulo" : chamado.titulo,
+                "descricao" : chamado.descricao,
+                "prioridade" : chamado.prioridade,
+                "tecnico" : chamado.tecnico,  
+                "status" : chamado.status,
+                "data_abertura": chamado.data_abertura
+            })
+
+        return resultado
+    
+    @staticmethod
+    def consulta_prioridade_alta():
+
+        resultado = []
+        chamados = ChamadoRepository.consulta_prioridade_alta()
+        for chamado in chamados:
+            resultado.append({
+                "titulo" : chamado.titulo,
+                "descricao" : chamado.descricao,
+                "prioridade" : chamado.prioridade,
+                "tecnico" : chamado.tecnico,  
+                "status" : chamado.status,
+                "data_abertura": chamado.data_abertura
+            })
+
+        return resultado

@@ -19,6 +19,9 @@ class ChamadoRepository():
         elif usuario_id:
             return Chamado.query.filter_by(usuario_id=usuario_id).order_by(Chamado.titulo).all()
         
+        else:
+            return Chamado.query.order_by(Chamado.titulo).all()
+        
     @staticmethod
     def consulta_um(chamado_id):
         return Chamado.query.filter_by(id=chamado_id).first()
@@ -29,9 +32,9 @@ class ChamadoRepository():
             titulo = dados['titulo'],
             descricao = dados['descricao'],
             prioridade = dados['prioridade'],
-            status = dados['status'],
+            # status = dados['status'],
             tecnico = dados['tecnico'],
-            data_abertura = dados['data_abertura'],
+            # data_abertura = dados['data_abertura'],
             usuario_id = dados['usuario_id']
         )
         db.session.add(chamado)
@@ -46,10 +49,8 @@ class ChamadoRepository():
         chamado.titulo = dados['titulo']
         chamado.descricao = dados['descricao']
         chamado.prioridade = dados['prioridade']
-        chamado.status = dados['status']
         chamado.tecnico = dados['tecnico']
-        chamado.data_abertura = dados['data_abertura']
-        chamado.usuario_id = dados['usuario_id']
+        # chamado.usuario_id = dados['usuario_id']
 
         db.session.commit()
         return chamado
@@ -68,7 +69,9 @@ class ChamadoRepository():
         chamado = Chamado.query.filter_by(id=id).first()
         if not chamado:
             return None
-        chamado.ativo = True
+        if chamado.status != "Aberto":
+            return -1
+        chamado.status = "Em atendimento"
         db.session.commit()
         return chamado   
 
@@ -77,6 +80,16 @@ class ChamadoRepository():
         chamado = Chamado.query.filter_by(id=id).first()
         if not chamado:
             return None
-        chamado.ativo = False
+        if chamado.status != "Em atendimento":
+            return -1
+        chamado.status = "Encerrado"
         db.session.commit()
         return chamado
+    
+    @staticmethod
+    def consulta_chamados_abertos(status):
+        return Chamado.query.filter_by(status = status).all()
+    
+    @staticmethod
+    def consulta_prioridade_alta():
+        return Chamado.query.filter_by(prioridade = "Alta").all()
